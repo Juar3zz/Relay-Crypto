@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RELAY//CRYPTO · Nodo</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/app.css">
+  <script src="js/app.js" type="module"></script>
+</head>
+<body>
+  <canvas id="rain" class="rain" aria-hidden="true"></canvas>
+  <div class="scanlines" aria-hidden="true"></div>
+
+  <header class="hud">
+    <div class="brand">
+      <div class="sigil" aria-hidden="true"><span></span><span></span><span></span></div>
+      <div>
+        <h1 class="glitch" data-text="RELAY//CRYPTO">RELAY//CRYPTO</h1>
+        <p class="tagline">Centro de Ciberseguridad · protocolo <b id="hdrProto">v2.0</b> · v1 · v3</p>
+      </div>
+    </div>
+    <div class="hud-controls">
+      <div class="seg mode-seg" role="radiogroup" aria-label="Versión del protocolo">
+        <label title="Formato anterior (NODO04)"><input type="radio" name="protoMode" value="v1"><span>v1</span></label>
+        <label title="Estándar: cada algoritmo lo ejecuta su equipo dueño"><input type="radio" name="protoMode" value="v2" checked><span>v2</span></label>
+        <label title="Los 21 algoritmos se cifran y descifran en este nodo"><input type="radio" name="protoMode" value="v3"><span>v3</span></label>
+        <label title="v3 + descifrar aquí los paquetes de otros equipos con la clave que te pasaron"><input type="radio" name="protoMode" value="v4"><span>v4</span></label>
+      </div>
+      <div class="user-box"><span id="hdrUser">—</span><button class="btn sm" id="btnLogout" type="button">Salir</button></div>
+    </div>
+    <div class="ident">
+      <div class="ident-id" id="hdrNode">EQ--</div>
+      <div class="ident-meta"><span id="hdrAddr">—</span><span class="live" id="hdrLive">EN VIVO</span></div>
+    </div>
+  </header>
+
+  <nav class="tabs" aria-label="Secciones">
+    <button class="tab is-active" data-view="consola" type="button"><i>01</i>Consola</button>
+    <button class="tab" data-view="operar" type="button"><i>02</i>Operar</button>
+    <button class="tab" data-view="red" type="button"><i>03</i>Red</button>
+    <button class="tab" data-view="solicitudes" type="button"><i>04</i>Recibidos <b id="badgeSol" class="badge hidden">0</b></button>
+    <button class="tab" data-view="consultas" type="button"><i>05</i>Consultas</button>
+    <button class="tab" data-view="v1" type="button"><i>06</i>Modo v1</button>
+    <button class="tab" data-view="bitacora" type="button"><i>07</i>Bitácora</button>
+  </nav>
+
+  <main>
+    <!-- 01 CONSOLA -->
+    <section id="view-consola" class="view is-active">
+      <div class="grid-3">
+        <article class="panel">
+          <h2 class="ptitle">Identidad del nodo</h2>
+          <dl class="kv">
+            <dt>nodeId</dt><dd id="idNode" class="gold mono big">—</dd>
+            <dt>Equipo</dt><dd id="idTeam">—</dd>
+            <dt>Dirección</dt><dd id="idAddr" class="mono">—</dd>
+            <dt>Huella</dt><dd id="idThumb" class="mono tiny">—</dd>
+            <dt>Algoritmos propios</dt><dd id="idAlgos">—</dd>
+          </dl>
+          <div class="row-actions">
+            <a class="btn" href="/api/certificate" download="certificado.pem">Certificado</a>
+            <button class="btn" id="btnAnnounce" type="button">Anunciarme</button>
+          </div>
+        </article>
+        <article class="panel radar-panel">
+          <h2 class="ptitle">Radar LAN · UDP 5099</h2>
+          <div class="radar" id="radar">
+            <div class="sweep"></div>
+            <div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div>
+            <div class="center" id="radarSelf">EQ--</div>
+          </div>
+          <p class="muted small" id="radarInfo">Buscando nodos…</p>
+        </article>
+        <article class="panel">
+          <h2 class="ptitle">Estado</h2>
+          <div class="stats">
+            <div class="stat"><span id="stNodes">0</span><small>nodos vistos</small></div>
+            <div class="stat"><span id="stTrusted">0</span><small>confirmados</small></div>
+            <div class="stat warn"><span id="stPending">0</span><small>solicitudes</small></div>
+            <div class="stat"><span id="stConsultas">0</span><small>consultas</small></div>
+          </div>
+          <h3 class="sub">Últimos eventos</h3>
+          <ul class="mini-log" id="miniLog"></ul>
+        </article>
+      </div>
+      <article class="panel">
+        <h2 class="ptitle">Matriz de algoritmos · tabla 4.1</h2>
+        <div class="legend">
+          <span class="tag local">propio</span><span class="tag ok">disponible</span><span class="tag warn">sin confirmar</span>
+          <span class="tag off">fuera de línea</span><span class="tag bad">sin nodo / huella cambió</span>
+        </div>
+        <div class="algo-grid" id="algoGrid"></div>
+      </article>
+    </section>
+
+    <!-- 02 OPERAR -->
+    <section id="view-operar" class="view">
+      <p class="mode-banner" id="modeBanner"></p>
+      <div class="grid-2">
+        <article class="panel">
+          <h2 class="ptitle">Operación forward</h2>
+          <form id="fwdForm" class="form">
+            <label>Algoritmo
+              <select id="fwdAlgo" name="algorithmCode"></select>
+            </label>
+            <p class="hint" id="fwdOwner">—</p>
+            <div class="seg" role="radiogroup" aria-label="Tipo de entrada">
+              <label><input type="radio" name="inputKind" value="text" checked><span>Texto</span></label>
+              <label><input type="radio" name="inputKind" value="file"><span>Archivo / imagen</span></label>
+            </div>
+            <label id="fwdTextWrap">Mensaje
+              <textarea id="fwdText" rows="4" placeholder="Escribe el mensaje a procesar…"></textarea>
+            </label>
+            <label id="fwdFileWrap" class="hidden">Archivo
+              <input type="file" id="fwdFile">
+            </label>
+            <div id="coverWrap" class="hidden">
+              <label>Imagen portadora (PNG o BMP)
+                <input type="file" id="fwdCover" accept=".png,.bmp,image/png,image/bmp">
+              </label>
+              <label class="check"><input type="checkbox" id="fwdAutoCover" checked> Generar portadora automática si no eliges una</label>
+            </div>
+            <fieldset class="params">
+              <legend>Parámetros públicos</legend>
+              <div id="fwdOptions"></div>
+            </fieldset>
+            <fieldset class="params secret">
+              <legend>Secretos <small>(viajan en sobre CC-ENV-1)</small></legend>
+              <div id="fwdSecrets"></div>
+            </fieldset>
+            <div class="row-actions">
+              <button class="btn primary" type="submit" id="fwdBtn">Ejecutar forward</button>
+            </div>
+          </form>
+        </article>
+        <article class="panel">
+          <h2 class="ptitle">Resultado</h2>
+          <div id="fwdResult" class="result empty">Sin operaciones todavía.</div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 03 RED -->
+    <section id="view-red" class="view">
+      <article class="panel">
+        <div class="phead">
+          <h2 class="ptitle">Directorio de nodos</h2>
+          <div class="row-actions">
+            <button class="btn" id="btnScan" type="button">Buscar nodos (escaneo HTTP)</button>
+            <button class="btn" id="btnAnnounce2" type="button">Anunciarme</button>
+          </div>
+        </div>
+        <form id="manualForm" class="inline">
+          <input id="manIp" placeholder="IP (192.168.1.21)" autocomplete="off" required>
+          <input id="manPort" placeholder="Puerto (5001)" inputmode="numeric" autocomplete="off">
+          <button class="btn" type="submit">Alta manual</button>
+        </form>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>Nodo</th><th>Dirección</th><th>Algoritmos</th><th>Origen</th><th>Estado</th><th>Huella</th><th></th></tr></thead>
+            <tbody id="dirBody"></tbody>
+          </table>
+        </div>
+        <p class="hint" id="scanInfo">Escaneo automático cada 30 s.</p>
+        <p class="empty hidden" id="dirEmpty">Aún no hay nodos. El escaneo automático corre cada 30 s; también puedes darlo de alta a mano.</p>
+      </article>
+    </section>
+
+    <!-- 04 SOLICITUDES -->
+    <section id="view-solicitudes" class="view">
+      <div class="inbox-head panel">
+        <div>
+          <h2 class="ptitle">Bandeja de recibidos</h2>
+          <p class="hint">Los otros nodos te mandan a <b class="gold mono" id="inboxUrl">—</b> (v2.0 y formato anterior).</p>
+          <button class="lock-toggle is-locked" id="lockReq" type="button" aria-pressed="true" title="Clic para abrir o cerrar">
+            <svg class="lock-icon" viewBox="0 0 40 48" aria-hidden="true">
+              <path class="shackle" d="M11 22 V14 a9 9 0 0 1 18 0 V22" fill="none" stroke-width="4" stroke-linecap="round"/>
+              <rect class="body" x="5" y="21" width="30" height="24" rx="4"/>
+              <circle class="hole" cx="20" cy="31" r="3"/><rect class="hole" x="18.6" y="32" width="2.8" height="7" rx="1.2"/>
+            </svg>
+            <span class="lock-text"><b id="lockTitle">requestId obligatorio</b><small id="lockSub">Se rechazan los paquetes sin requestId</small></span>
+          </button>
+        </div>
+        <div class="stats inbox-stats">
+          <div class="stat"><span id="inPending">0</span><small>Pendientes</small></div>
+          <div class="stat"><span id="inAccepted">0</span><small>Aceptados</small></div>
+          <div class="stat bad"><span id="inRefused">0</span><small>Rechazados</small></div>
+          <div class="stat"><span id="inV1">0</span><small>Formato v1</small></div>
+        </div>
+      </div>
+      <article class="panel">
+        <div class="phead">
+          <h2 class="ptitle">Paquetes v2.0</h2>
+          <button class="btn sm danger" type="button" id="clearInbox" title="Quita de la bandeja los paquetes v2.0 y los rechazados; todo queda en el Histórico (07 Bitácora)">Borrar recibidos</button>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>Recibido</th><th>Origen</th><th>Paquete</th><th>Algoritmo</th><th>Validación</th><th>Estado</th><th></th></tr></thead>
+            <tbody id="solBody"></tbody>
+          </table>
+        </div>
+        <p class="empty hidden" id="solEmpty">Todavía no llega nada. Pásales tu IP y puerto a los demás equipos.</p>
+      </article>
+      <article class="panel">
+        <h2 class="ptitle">Rechazados <span class="hint">(llegaron pero no pasaron la validación)</span></h2>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>Hora</th><th>Desde</th><th>Archivo</th><th>Algoritmo</th><th>Error</th><th>Motivo</th></tr></thead>
+            <tbody id="refBody"></tbody>
+          </table>
+        </div>
+        <p class="empty hidden" id="refEmpty">Ningún paquete rechazado.</p>
+      </article>
+      <article class="panel">
+        <div class="phead">
+          <h2 class="ptitle">Formato anterior (v1)</h2>
+          <button class="btn sm" type="button" id="goV1">Abrir Modo v1</button>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>Recibido</th><th>Desde</th><th>Algoritmo</th><th>Archivo</th><th>Estado</th></tr></thead>
+            <tbody id="inV1Body"></tbody>
+          </table>
+        </div>
+        <p class="empty hidden" id="inV1Empty">No han llegado paquetes v1.</p>
+      </article>
+    </section>
+
+    <!-- 05 CONSULTAS -->
+    <section id="view-consultas" class="view">
+      <article class="panel">
+        <div class="phead">
+          <h2 class="ptitle">Consultas</h2>
+          <form id="importForm" class="inline">
+            <input type="file" id="importFile" accept=".zip">
+            <button class="btn" type="submit">Importar .zip</button>
+          </form>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>Fecha</th><th>Origen</th><th>Paquete</th><th>Algoritmo</th><th>Productor</th><th>Nota</th><th></th></tr></thead>
+            <tbody id="conBody"></tbody>
+          </table>
+        </div>
+        <p class="empty hidden" id="conEmpty">No hay consultas.</p>
+      </article>
+    </section>
+
+    <!-- 06 MODO V1 -->
+    <section id="view-v1" class="view">
+      <div class="grid-2">
+        <article class="panel">
+          <h2 class="ptitle">Cadena v1 · rol</h2>
+          <p class="muted small">Formato anterior (NODO04 y contrato de RelayCryptoNode). Escucha también en el puerto 5000.</p>
+          <form id="v1Config" class="form">
+            <div class="seg" role="radiogroup" aria-label="Rol">
+              <label><input type="radio" name="role" value="Initial"><span>Initial</span></label>
+              <label><input type="radio" name="role" value="Intermediate"><span>Intermediate</span></label>
+              <label><input type="radio" name="role" value="Final"><span>Final</span></label>
+            </div>
+            <label>Siguiente nodo (IP:puerto)
+              <input id="v1Next" placeholder="192.168.1.20:5000" autocomplete="off">
+            </label>
+            <div class="row2">
+              <label>Algoritmo de salida <select id="v1Algo"></select></label>
+              <label>Clave de sesión
+                <select id="v1Key">
+                  <option value="RsaOaepSha256">RSA-OAEP (certificado)</option>
+                  <option value="PreSharedKey">PSK del grupo</option>
+                </select>
+              </label>
+            </div>
+            <label class="check"><input type="checkbox" id="v1Shared"> Salida en clave compartida (NODO04, AES-GCM)</label>
+            <label class="check"><input type="checkbox" id="v1Auto"> Procesar automáticamente lo que llegue</label>
+            <div class="row2">
+              <label>PSK del grupo <input id="v1Psk" type="password" placeholder="sin cambios" autocomplete="new-password"></label>
+              <label>Clave AES compartida <input id="v1Aes" autocomplete="off"></label>
+            </div>
+            <div class="row-actions"><button class="btn primary" type="submit">Guardar</button><span class="hint" id="v1Msg"></span></div>
+          </form>
+        </article>
+        <article class="panel">
+          <h2 class="ptitle">Enviar en formato v1</h2>
+          <form id="v1Emit" class="form">
+            <label>Destino (IP:puerto) <input name="destination" id="v1Dest" placeholder="192.168.1.20:5000" required autocomplete="off"></label>
+            <div class="row2">
+              <label>Algoritmo <select name="algorithm" id="v1EmitAlgo"></select></label>
+              <label>Clave
+                <select name="keyExchange">
+                  <option value="RsaOaepSha256">RSA-OAEP</option>
+                  <option value="PreSharedKey">PSK del grupo</option>
+                  <option value="SharedKey">Clave compartida (NODO04)</option>
+                </select>
+              </label>
+            </div>
+            <label>Archivos <input type="file" name="files" multiple></label>
+            <label>Mensaje <textarea name="text" rows="3"></textarea></label>
+            <div class="row-actions"><button class="btn primary" type="submit">Cifrar y enviar (v1)</button></div>
+          </form>
+          <div id="v1EmitResult" class="result empty">—</div>
+        </article>
+      </div>
+      <article class="panel">
+        <h2 class="ptitle">Bandeja v1</h2>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>Recibido</th><th>Origen</th><th>Algoritmo</th><th>Archivo</th><th>Estado</th><th></th></tr></thead>
+            <tbody id="v1Body"></tbody>
+          </table>
+        </div>
+        <p class="empty hidden" id="v1Empty">No hay paquetes v1.</p>
+      </article>
+    </section>
+
+    <!-- 07 BITÁCORA -->
+    <section id="view-bitacora" class="view">
+      <article class="panel terminal">
+        <h2 class="ptitle">Bitácora en vivo</h2>
+        <ul class="log" id="logList"></ul>
+      </article>
+      <article class="panel">
+        <div class="phead">
+          <h2 class="ptitle">Conexiones entrantes <span class="hint">(todo lo que otras máquinas mandan a este nodo, aunque se rechace; se guarda en datos/entradas.log)</span></h2>
+          <button class="btn sm" type="button" id="inReload">Actualizar</button>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>Fecha</th><th>IP</th><th>Petición</th><th>Respuesta</th><th>Tamaño</th><th>Detalle</th></tr></thead>
+            <tbody id="inBody"></tbody>
+          </table>
+        </div>
+        <p class="empty hidden" id="inEmpty">Todavía no llega nada de otras máquinas.</p>
+      </article>
+      <article class="panel">
+        <div class="phead">
+          <h2 class="ptitle">Histórico <span class="hint">(todo lo recibido y generado; lo borrado de la vista se queda aquí)</span></h2>
+          <button class="btn sm" type="button" id="histReload">Actualizar</button>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>Fecha</th><th>Tipo</th><th>Paquete</th><th>Algoritmo</th><th>Emisor</th><th>Estado</th><th></th></tr></thead>
+            <tbody id="histBody"></tbody>
+          </table>
+        </div>
+        <p class="empty hidden" id="histEmpty">El histórico está vacío.</p>
+      </article>
+    </section>
+  </main>
+
+  <dialog id="modal" class="modal">
+    <div class="modal-head"><h3 id="modalTitle">—</h3><button class="x" id="modalClose" type="button" aria-label="Cerrar">×</button></div>
+    <div id="modalBody" class="modal-body"></div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
