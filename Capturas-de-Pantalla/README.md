@@ -1,6 +1,6 @@
 # Evidencias de operación
 
-Capturas originales aportadas por el equipo; se renombraron sin alterar su contenido. Corresponden a una sesión de laboratorio y contienen direcciones de red, identificadores y nombres de archivos. Revisar antes de publicación externa.
+Evidencias de la práctica de laboratorio del nodo EQ06: autenticación, operaciones criptográficas, comunicación entre nodos, consultas y bitácora.
 
 1. [01-Autenticacion.webp](01-Autenticacion.webp) — Pantalla de acceso de Relay//Crypto.
 2. [02-Consola-y-Matriz-v2.webp](02-Consola-y-Matriz-v2.webp) — Identidad EQ06, radar y catálogo de algoritmos.
@@ -13,4 +13,4 @@ Capturas originales aportadas por el equipo; se renombraron sin alterar su conte
 9. [09-Bitacora-LSB-RSA-DiffieHellman.webp](09-Bitacora-LSB-RSA-DiffieHellman.webp) — Extracciones y operaciones remotas registradas.
 10. [10-Bitacora-Validacion-y-Transferencias.webp](10-Bitacora-Validacion-y-Transferencias.webp) — Recuperaciones y transferencias registradas en la bitácora.
 
-El informe completo contiene también capturas de instalación y anexos adicionales. HTTP 202 acredita aceptación de una solicitud, no recuperación final.
+Las evidencias de instalación y las pruebas de integración se detallan en el [informe técnico](../Documentacion/00-Informe-Tecnico-Completo-EQ06.pdf). Una respuesta HTTP 202 indica la aceptación de una solicitud; la recuperación final se verifica por separado.

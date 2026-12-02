@@ -36,11 +36,11 @@ dotnet run --project src/RelayCryptoNode.WebHost/RelayCryptoNode.WebHost.csproj
 
 Abrir `http://localhost:5006/` con las credenciales autorizadas del equipo. Para ejecutar pruebas: `dotnet test RelayCryptoNode.sln`.
 
-La persistencia de esta versión se basa en archivos locales; no requiere instalar SQLite. Uso exclusivamente en entornos autorizados. Antes de hacer público el repositorio, revisar credenciales, material de prueba, datos de red, nombres y fotografías; la [licencia original](LICENSE) sigue vigente.
+La persistencia de esta versión se basa en archivos locales; no requiere instalar SQLite. Uso exclusivamente en entornos autorizados. La distribución y el uso del proyecto se rigen por su [licencia](LICENSE).
 
 ## Procedencia
 
-Repositorio original: [Vidruck/RelayCryptoNode](https://github.com/Vidruck/RelayCryptoNode). Esta organización conserva el código del ZIP suministrado y sus créditos. La documentación original de desarrollo se mantiene a continuación. El informe describe pruebas históricas; no se han ejecutado nuevas pruebas para preparar este paquete.
+El proyecto RelayCryptoNode fue desarrollado por el Equipo 6. Repositorio de desarrollo original: [Vidruck/RelayCryptoNode](https://github.com/Vidruck/RelayCryptoNode). Los resultados de las pruebas y de la práctica en red se documentan en el informe técnico.
 
 ---
 

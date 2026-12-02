@@ -1,13 +1,18 @@
 # Equipo 6 · EQ06
 
-IPN — UPIICSA · Virología y Criptografía · 6NV68
+**Instituto Politécnico Nacional — UPIICSA**  
+Unidad de aprendizaje: Virología y Criptografía  
+Secuencia: 6NV68
 
-Integrantes del equipo
+## Integrantes
 
 - Gatica Peón Valdez Román Arturo
 - Téllez López Gael Aramis
 - Juárez Saavedra Mauricio
 - González Hernández Alejandro
 
-[Selfie aportada por el equipo](Selfie-del-Equipo.webp).
+## Selfie del equipo
 
+![Selfie del Equipo 6](Selfie-del-Equipo.webp)
+
+Evidencia fotográfica del equipo de trabajo durante la práctica de RelayCryptoNode.

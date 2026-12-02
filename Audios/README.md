@@ -1,6 +1,6 @@
 # Audios y multimedia de práctica
 
-Contenido procedente de TODO.zip. Nombres y bytes originales conservados. El MP4 incluye audio y video. Revisar permisos y contenido antes de compartir públicamente.
+Archivos de audio y multimedia utilizados en las pruebas de interoperabilidad entre los nodos. El inventario registra el tamaño y la huella SHA-256 de cada archivo.
 
 | Archivo | Bytes | SHA-256 |
 |---|---:|---|

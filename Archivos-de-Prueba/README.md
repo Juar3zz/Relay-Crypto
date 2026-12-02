@@ -1,6 +1,6 @@
 # Archivos complementarios de prueba
 
-Contenido procedente de TODO.zip. Nombres y bytes originales conservados. El MP4 incluye audio y video. Revisar permisos y contenido antes de compartir públicamente.
+Archivos de distintos formatos utilizados para las pruebas de procesamiento, intercambio y recuperación de información. El inventario registra el tamaño y la huella SHA-256 de cada archivo.
 
 | Archivo | Bytes | SHA-256 |
 |---|---:|---|

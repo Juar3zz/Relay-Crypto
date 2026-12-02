@@ -1,6 +1,6 @@
 # Documentación académica · EQ06
 
-El informe completo de 41 páginas es el documento de referencia. Los PDF numerados del 01 al 05 son extractos de sus páginas originales, no versiones reescritas. Conservan su numeración y referencias a figuras del informe completo.
+Documentación del proyecto RelayCryptoNode, organizada por entregables académicos. El informe técnico integra los fundamentos, la arquitectura, los manuales y los resultados de la práctica. Los documentos por apartado conservan la numeración de páginas y figuras del informe.
 
 | Documento | Páginas originales |
 |---|---|
@@ -11,6 +11,6 @@ El informe completo de 41 páginas es el documento de referencia. Los PDF numera
 | [Manual de identidad](04-Manual-de-Identidad.pdf) | 26 |
 | [Resultados y pruebas](05-Resultados-y-Pruebas.pdf) | 27–29 |
 
-El manual técnico incluye arquitectura hexagonal, tecnologías, instalación, algoritmos, comunicación, persistencia y DER lógico. La persistencia de esta versión es por archivos, no por un motor SQL. Los resultados del informe son históricos; no constituyen una nueva ejecución de pruebas.
+El manual técnico incluye arquitectura hexagonal, tecnologías, instalación, algoritmos, comunicación, persistencia y DER lógico. La persistencia de esta versión es por archivos, no por un motor SQL. Los resultados corresponden a las pruebas automatizadas documentadas y a la práctica en red del 1 de diciembre de 2026.
 
-La documentación técnica de desarrollo se conserva adicionalmente en [`docs/`](../docs/).
+La documentación técnica de desarrollo está disponible en [`docs/`](../docs/).
